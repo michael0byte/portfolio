@@ -900,3 +900,36 @@ body::after {
   transition: opacity 0.2s ease-in-out;
 }
 
+.code-block-container {
+  background: #1e1e1e;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.7);
+  padding: 20px;
+  margin: 0 auto 30px;
+  max-width: 1000px;
+  overflow-x: auto;
+  text-align: left;
+}
+
+.code-block-container pre {
+  margin: 0;
+  font-family: 'Consolas', 'Courier New', Courier, monospace;
+  font-size: 0.95rem;
+  line-height: 1.6;
+  color: #d4d4d4;
+}
+
+.cpp-keyword { color: #569cd6; font-weight: bold; }
+.cpp-class { color: #4ec9b0; }
+.cpp-function { color: #dcdcaa; }
+.cpp-macro { color: #c586c0; }
+.cpp-string { color: #ce9178; }
+.cpp-comment { color: #6a9955; font-style: italic; }
+
+@media (max-width: 768px) {
+  .code-block-container {
+    padding: 15px;
+    font-size: 0.85rem;
+  }
+}

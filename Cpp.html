@@ -49,37 +49,280 @@
     </ul>
   </nav>
 
-  <div class="coming-soon-container reveal">
-    <div class="loader"></div>
-    <h1>COMING <span class="gold">SOON</span></h1>
-    <p>I am currently structuring the documentation for my C++ gameplay systems, custom Unreal Engine components, modular interaction frameworks, and memory-optimized architectures.</p>
+<div class="Gamehero reveal">
+  <h1>C++ <span class="gold">Architecture</span></h1>
+  <p>Engine-level programming, optimization, and core systems</p>
+</div>
+
+<div class="section reveal">
+  <div class="game-description" style="max-width: 1000px; margin: 0 auto 30px; text-align: center;">
+    <h3 style="margin-bottom: 20px;">Interactive Door & <span class="gold">Trigger System</span></h3>
+    <p>A optimized, event-driven interaction system built entirely in C++. This module utilizes dynamic delegates for collision detection and precise timer management to execute smooth animations without relying on the costly Event Tick.</p>
+  </div>
+
+  <div class="tabs-container" style="max-width: 1000px; margin: 0 auto 20px; flex-wrap: wrap; gap: 10px;">
+    <button class="tab-btn active" data-target="door-h">DoorCPPActor.h</button>
+    <button class="tab-btn" data-target="door-cpp">DoorCPPActor.cpp</button>
+    <button class="tab-btn" data-target="key-h">KeyCPPActor.h</button>
+    <button class="tab-btn" data-target="key-cpp">KeyCPPActor.cpp</button>
+  </div>
+
+  <div id="door-h" class="tab-content active">
+    <div class="code-block-container">
+<pre><code><span class="cpp-keyword">#pragma once</span>
+<span class="cpp-keyword">#include</span> <span class="cpp-string">"CoreMinimal.h"</span>
+<span class="cpp-keyword">#include</span> <span class="cpp-string">"GameFramework/Actor.h"</span>
+<span class="cpp-keyword">#include</span> <span class="cpp-string">"DoorCPPActor.generated.h"</span>
+
+<span class="cpp-keyword">class</span> <span class="cpp-class">UStaticMeshComponent</span>;
+
+<span class="cpp-macro">UCLASS()</span>
+<span class="cpp-keyword">class</span> <span class="cpp-keyword">TRYCPPFAST_API</span> <span class="cpp-class">ADoorCPPActor</span> : <span class="cpp-keyword">public</span> <span class="cpp-class">AActor</span>
+{
+    <span class="cpp-macro">GENERATED_BODY()</span>
+	
+<span class="cpp-keyword">public:</span>	
+    <span class="cpp-function">ADoorCPPActor</span>();
+	
+    <span class="cpp-class">FTimerHandle</span> TimerOpen;
+    <span class="cpp-class">FTimerHandle</span> TimerClose;
+    <span class="cpp-class">FTimerHandle</span> TimerDelay;
+	
+    <span class="cpp-macro">UPROPERTY</span>(EditAnywhere, BlueprintReadOnly)
+    <span class="cpp-class">UStaticMeshComponent</span>* Door;
+	
+    <span class="cpp-macro">UFUNCTION</span>(BlueprintCallable)
+    <span class="cpp-keyword">void</span> <span class="cpp-function">OpenDoor</span>();
+    <span class="cpp-keyword">void</span> <span class="cpp-function">RotateDoorOpen</span>();
+	
+    <span class="cpp-macro">UFUNCTION</span>(BlueprintCallable)
+    <span class="cpp-keyword">void</span> <span class="cpp-function">CloseDoor</span>();
+    <span class="cpp-keyword">void</span> <span class="cpp-function">RotateDoorClose</span>();
+	
+    <span class="cpp-macro">UPROPERTY</span>(EditAnywhere, BlueprintReadWrite)
+    <span class="cpp-keyword">bool</span> DoorOpening;
+    <span class="cpp-macro">UPROPERTY</span>(EditAnywhere, BlueprintReadWrite)
+    <span class="cpp-keyword">bool</span> DoorClosing;
+};</code></pre>
+    </div>
+  </div>
+
+  <div id="door-cpp" class="tab-content">
+    <div class="code-block-container">
+<pre><code><span class="cpp-keyword">#include</span> <span class="cpp-string">"DoorCPPActor.h"</span>
+
+<span class="cpp-class">ADoorCPPActor</span>::<span class="cpp-function">ADoorCPPActor</span>()
+{
+    DoorOpening = <span class="cpp-keyword">false</span>;
+    DoorClosing = <span class="cpp-keyword">false</span>;
+	
+    Door = CreateDefaultSubobject&lt;<span class="cpp-class">UStaticMeshComponent</span>&gt;(<span class="cpp-macro">TEXT</span>(<span class="cpp-string">"DoorMesh"</span>));
+    Door-&gt;SetRelativeScale3D( <span class="cpp-class">FVector</span>(<span class="cpp-keyword">1.0f</span>, <span class="cpp-keyword">0.1f</span>, <span class="cpp-keyword">3.0f</span>) );
+}
+
+<span class="cpp-keyword">void</span> <span class="cpp-class">ADoorCPPActor</span>::<span class="cpp-function">OpenDoor</span>()
+{
+    <span class="cpp-keyword">if</span> (DoorClosing)
+    {
+        GetWorld()-&gt;GetTimerManager().SetTimer(TimerDelay, <span class="cpp-keyword">this</span>, &<span class="cpp-class">ADoorCPPActor</span>::<span class="cpp-function">OpenDoor</span>, <span class="cpp-keyword">0.01f</span>, <span class="cpp-keyword">false</span>);
+    }
+    <span class="cpp-keyword">else</span>
+    {
+        DoorOpening = <span class="cpp-keyword">true</span>;
+        GetWorld()-&gt;GetTimerManager().SetTimer(TimerOpen, <span class="cpp-keyword">this</span>, &<span class="cpp-class">ADoorCPPActor</span>::<span class="cpp-function">RotateDoorOpen</span>, <span class="cpp-keyword">0.01f</span>, <span class="cpp-keyword">true</span>);
+    }
+}
+
+<span class="cpp-keyword">void</span> <span class="cpp-class">ADoorCPPActor</span>::<span class="cpp-function">RotateDoorOpen</span>()
+{
+    <span class="cpp-class">FRotator</span> MainRotation = Door-&gt;GetRelativeRotation();
+    MainRotation.Yaw = MainRotation.Yaw + <span class="cpp-keyword">3.0f</span>;
+    Door-&gt;SetRelativeRotation(MainRotation);
     
-    <a href="index.html" class="game-link" style="padding: 15px 40px; font-size: 1.1rem;">
-      Back to Home
-    </a>
+    <span class="cpp-keyword">if</span> (MainRotation.Yaw &gt;= <span class="cpp-keyword">90.0f</span>)
+    {
+        GetWorld()-&gt;GetTimerManager().ClearTimer(TimerOpen);
+        DoorOpening = <span class="cpp-keyword">false</span>;
+    }
+}
+
+<span class="cpp-keyword">void</span> <span class="cpp-class">ADoorCPPActor</span>::<span class="cpp-function">CloseDoor</span>()
+{
+    <span class="cpp-keyword">if</span> (DoorOpening)
+    {
+        GetWorld()-&gt;GetTimerManager().SetTimer(TimerDelay, <span class="cpp-keyword">this</span>, &<span class="cpp-class">ADoorCPPActor</span>::<span class="cpp-function">CloseDoor</span>, <span class="cpp-keyword">0.01f</span>, <span class="cpp-keyword">false</span>);
+    }
+    <span class="cpp-keyword">else</span>
+    {
+        DoorClosing = <span class="cpp-keyword">true</span>;
+        GetWorld()-&gt;GetTimerManager().SetTimer(TimerClose, <span class="cpp-keyword">this</span>, &<span class="cpp-class">ADoorCPPActor</span>::<span class="cpp-function">RotateDoorClose</span>, <span class="cpp-keyword">0.01f</span>, <span class="cpp-keyword">true</span>);
+    }
+}
+
+<span class="cpp-keyword">void</span> <span class="cpp-class">ADoorCPPActor</span>::<span class="cpp-function">RotateDoorClose</span>()
+{
+    <span class="cpp-class">FRotator</span> MainRotation = Door-&gt;GetRelativeRotation();
+    MainRotation.Yaw = MainRotation.Yaw - <span class="cpp-keyword">3.0f</span>;
+    Door-&gt;SetRelativeRotation(MainRotation);
+    
+    <span class="cpp-keyword">if</span> (MainRotation.Yaw &lt;= <span class="cpp-keyword">0.0f</span>)
+    {
+        GetWorld()-&gt;GetTimerManager().ClearTimer(TimerClose);
+        DoorClosing = <span class="cpp-keyword">false</span>;
+    }
+}</code></pre>
+    </div>
   </div>
 
-  <footer id="contact" class="footer">
-    <h2>Get In Touch</h2>
-    <div class="social-links">
-      <a href="https://www.linkedin.com/in/michaelbyte/" target="_blank" class="game-link">LinkedIn</a>
-      <a href="https://github.com/michael0byte/CV/raw/refs/heads/main/Michael_Saad_CV.pdf" target="_blank" class="game-link cv-btn">Download CV</a>
-    </div>
-    <p class="copyright">&copy; 2026 MichaelByte. All rights reserved.</p>
-  </footer>
+  <div id="key-h" class="tab-content">
+    <div class="code-block-container">
+<pre><code><span class="cpp-keyword">#pragma once</span>
+<span class="cpp-keyword">#include</span> <span class="cpp-string">"CoreMinimal.h"</span>
+<span class="cpp-keyword">#include</span> <span class="cpp-string">"PlayerCharacter.h"</span>
+<span class="cpp-keyword">#include</span> <span class="cpp-string">"Components/SphereComponent.h"</span>
+<span class="cpp-keyword">#include</span> <span class="cpp-string">"GameFramework/Actor.h"</span>
+<span class="cpp-keyword">#include</span> <span class="cpp-string">"DoorCPPActor.h"</span>
+<span class="cpp-keyword">#include</span> <span class="cpp-string">"KeyCPPActor.generated.h"</span>
 
-  <div id="aboutModal" class="modal">
-    <div class="modal-content">
-      <span class="close-btn">&times;</span>
-      <h2 style="margin: 0; color: #fff;">About <span class="gold">Me</span></h2>
-      <p>
-        Unreal Engine Developer with 3 years of hands-on experience in Blueprint visual scripting, gameplay mechanics, AI behavior systems, C++, and 3D asset integration. 
-        <br><br>
-        Pursuing a B.Sc. in Computer Science (Expected 2027) with a strong problem-solving foundation and a proven track record of delivering engaging game experiences from concept to completion.
-      </p>
+<span class="cpp-keyword">class</span> <span class="cpp-class">UStaticMeshComponent</span>;
+
+<span class="cpp-macro">UCLASS()</span>
+<span class="cpp-keyword">class</span> <span class="cpp-keyword">TRYCPPFAST_API</span> <span class="cpp-class">AKeyCPPActor</span> : <span class="cpp-keyword">public</span> <span class="cpp-class">AActor</span>
+{
+    <span class="cpp-macro">GENERATED_BODY()</span>
+	
+<span class="cpp-keyword">protected:</span>
+    <span class="cpp-keyword">virtual void</span> <span class="cpp-function">BeginPlay</span>() <span class="cpp-keyword">override</span>;
+	
+<span class="cpp-keyword">public:</span>	
+    <span class="cpp-function">AKeyCPPActor</span>();
+		
+    <span class="cpp-macro">UPROPERTY</span>(EditAnywhere)
+    <span class="cpp-class">ADoorCPPActor</span>* door;
+
+    <span class="cpp-macro">UPROPERTY</span>(EditAnywhere)
+    <span class="cpp-class">UStaticMeshComponent</span>* Cyln;
+    <span class="cpp-macro">UPROPERTY</span>(EditAnywhere)
+    <span class="cpp-class">USphereComponent</span>* BallCol;
+	
+    <span class="cpp-macro">UFUNCTION</span>()
+    <span class="cpp-keyword">void</span> <span class="cpp-function">OverlapBallBegin</span>(
+        <span class="cpp-class">UPrimitiveComponent</span>* OverlappedComponent, 
+        <span class="cpp-class">AActor</span>* OtherActor, 
+        <span class="cpp-class">UPrimitiveComponent</span>* OtherComp, 
+        <span class="cpp-keyword">int32</span> OtherBodyIndex, 
+        <span class="cpp-keyword">bool</span> bFromSweep, 
+        <span class="cpp-keyword">const</span> <span class="cpp-class">FHitResult</span>& SweepResult);
+
+    <span class="cpp-macro">UFUNCTION</span>()
+    <span class="cpp-keyword">void</span> <span class="cpp-function">OverlapBallEnd</span>(
+        <span class="cpp-class">UPrimitiveComponent</span>* OverlappedComponent, 
+        <span class="cpp-class">AActor</span>* OtherActor, 
+        <span class="cpp-class">UPrimitiveComponent</span>* OtherComp, 
+        <span class="cpp-keyword">int32</span> OtherBodyIndex);
+};</code></pre>
     </div>
   </div>
 
-  <script src="script.js"></script>
+  <div id="key-cpp" class="tab-content">
+    <div class="code-block-container">
+<pre><code><span class="cpp-keyword">#include</span> <span class="cpp-string">"KeyCPPActor.h"</span>
+
+<span class="cpp-class">AKeyCPPActor</span>::<span class="cpp-function">AKeyCPPActor</span>()
+{
+    Cyln = CreateDefaultSubobject&lt;<span class="cpp-class">UStaticMeshComponent</span>&gt;(<span class="cpp-macro">TEXT</span>(<span class="cpp-string">"Cylinder"</span>));
+    Cyln-&gt;SetRelativeScale3D(<span class="cpp-class">FVector</span>(<span class="cpp-keyword">1.5f</span>, <span class="cpp-keyword">1.5f</span>, <span class="cpp-keyword">0.0625f</span>));
+	
+    RootComponent = Cyln;
+	
+    BallCol = CreateDefaultSubobject&lt;<span class="cpp-class">USphereComponent</span>&gt;(<span class="cpp-macro">TEXT</span>(<span class="cpp-string">"Collision"</span>));
+    BallCol-&gt;SetSphereRadius(<span class="cpp-keyword">840.0f</span>);
+    BallCol-&gt;SetupAttachment(Cyln);
+}
+
+<span class="cpp-keyword">void</span> <span class="cpp-class">AKeyCPPActor</span>::<span class="cpp-function">BeginPlay</span>()
+{
+    <span class="cpp-class">Super</span>::<span class="cpp-function">BeginPlay</span>();
+	
+    BallCol-&gt;OnComponentBeginOverlap.AddDynamic(<span class="cpp-keyword">this</span>, &<span class="cpp-class">AKeyCPPActor</span>::<span class="cpp-function">OverlapBallBegin</span>);
+    BallCol-&gt;OnComponentEndOverlap.AddDynamic(<span class="cpp-keyword">this</span>, &<span class="cpp-class">AKeyCPPActor</span>::<span class="cpp-function">OverlapBallEnd</span>);
+}
+
+<span class="cpp-keyword">void</span> <span class="cpp-class">AKeyCPPActor</span>::<span class="cpp-function">OverlapBallBegin</span>(<span class="cpp-class">UPrimitiveComponent</span>* OverlappedComponent, 
+    <span class="cpp-class">AActor</span>* OtherActor, <span class="cpp-class">UPrimitiveComponent</span>* OtherComp, <span class="cpp-keyword">int32</span> OtherBodyIndex, <span class="cpp-keyword">bool</span> bFromSweep, <span class="cpp-keyword">const</span> <span class="cpp-class">FHitResult</span>& SweepResult)
+{
+    <span class="cpp-class">APlayerCharacter</span>* P = Cast&lt;<span class="cpp-class">APlayerCharacter</span>&gt;(OtherActor);
+    
+    <span class="cpp-keyword">if</span> (door && P)
+    {
+        door-&gt;OpenDoor();
+    }
+}
+
+<span class="cpp-keyword">void</span> <span class="cpp-class">AKeyCPPActor</span>::<span class="cpp-function">OverlapBallEnd</span>(<span class="cpp-class">UPrimitiveComponent</span>* OverlappedComponent, 
+    <span class="cpp-class">AActor</span>* OtherActor, <span class="cpp-class">UPrimitiveComponent</span>* OtherComp, <span class="cpp-keyword">int32</span> OtherBodyIndex)
+{
+    <span class="cpp-class">APlayerCharacter</span>* P = Cast&lt;<span class="cpp-class">APlayerCharacter</span>&gt;(OtherActor);
+    
+    <span class="cpp-keyword">if</span> (door && P)
+    {
+        door-&gt;CloseDoor();
+    }
+}</code></pre>
+    </div>
+  </div>
+
+  <div class="game-description" style="max-width: 1000px; margin: 0 auto 50px;">
+    <h3><span class="gold">System</span> Breakdown :</h3>
+    <ul>
+      <li><strong>Performance Optimization:</strong> Bypassed the performance-heavy <code>Event Tick</code> entirely. Smooth door rotation is achieved safely through precise localized execution using <code>FTimerHandle</code>, minimizing CPU overhead.</li>
+      &emsp;
+      <li><strong>Event-Driven Architecture:</strong> Utilizes <code>AddDynamic</code> delegates for overlap events (<code>OnComponentBeginOverlap</code> / <code>OnComponentEndOverlap</code>), ensuring the execution logic only fires when necessary.</li>
+      &emsp;
+      <li><strong>State Management & Safety:</strong> The system leverages boolean states (<code>DoorOpening</code>, <code>DoorClosing</code>) coupled with a safety delay timer. This strictly prevents animation glitches or state conflicts if the player triggers rapid overlap changes mid-sequence.</li>
+      &emsp;
+      <li><strong>Pointer & Reference Handling:</strong> Safe memory referencing via <code>Cast&lt;T&gt;</code> and strict null checks (<code>if (door && P)</code>) before executing target functions, preventing crash potentials.</li>
+    </ul>
+  </div>
+
+</div>
+
+<div class="game-description" style="margin-top: 40px; text-align: center; max-width: 1000px; margin: 0 auto 50px;">
+    <h3 style="margin-bottom: 20px;">Gameplay <span class="gold">Result</span></h3>
+    <div class="video-container">
+      <iframe 
+        src="https://www.youtube.com/embed/1yBDaU8sD_g" 
+        title="MichaelByte C++ Door System" 
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
+        referrerpolicy="strict-origin-when-cross-origin" 
+        allowfullscreen>
+      </iframe>
+    </div>
+  </div>
+
+</div>
+
+<footer id="contact" class="footer">
+  <h2>Get In Touch</h2>
+  <div class="social-links">
+    <a href="https://www.linkedin.com/in/michaelbyte/" target="_blank" class="game-link">LinkedIn</a>
+    <a href="https://github.com/michael0byte/CV/raw/refs/heads/main/Michael_Saad_CV.pdf" target="_blank" class="game-link cv-btn">Download CV</a>
+  </div>
+  <p class="copyright">&copy; 2026 MichaelByte. All rights reserved.</p>
+</footer>
+
+<div id="aboutModal" class="modal">
+  <div class="modal-content">
+    <span class="close-btn">&times;</span>
+    <h2 style="margin: 0; color: #fff;">About <span class="gold">Me</span></h2>
+    <p>
+      Unreal Engine Developer with 3 years of hands-on experience in Blueprint visual scripting, gameplay mechanics, AI behavior systems, C++, and 3D asset integration. 
+      <br><br>
+      Pursuing a B.Sc. in Computer Science (Expected 2027) with a strong problem-solving foundation and a proven track record of delivering engaging game experiences from concept to completion.
+    </p>
+  </div>
+</div>
+
+<script src="script.js"></script>
 </body>
 </html>
