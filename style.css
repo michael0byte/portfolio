@@ -13,6 +13,7 @@
 
 html {
   scroll-behavior: smooth;
+  background-color: #000;
 }
 
 body {
@@ -20,11 +21,19 @@ body {
   color: #ddd;
   font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
   overflow-x: hidden;
-  background:
+  min-height: 100vh;
+  overscroll-behavior-y: none;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image:
     radial-gradient(circle at top, rgba(161, 120, 223, 0.12) 0%, rgba(0, 0, 0, 0) 70%),
     linear-gradient(180deg, #000 0%, #050508 40%, #000 100%);
-  min-height: 100vh;
-  background-attachment: fixed;
+  z-index: -2;
+  pointer-events: none;
 }
 
 body::after {
